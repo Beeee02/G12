@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>《師生生存戰》— 系統啟動大廳</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(rgba(15, 20, 30, 0.82), rgba(15, 20, 30, 0.92)), url('image/classroom.jpg') no-repeat center center / cover;
+      background-color: #0f141e;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .badge {
+      background: rgba(255, 211, 42, 0.15);
+      border: 1px solid #ffd32a;
+      color: #ffd32a;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 42px;
+      color: #ffd32a;
+      text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #a4b0be;
+      font-size: 17px;
+      margin-bottom: 40px;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      width: 100%;
+      max-width: 760px;
+      margin-bottom: 30px;
+    }
+
+    .role-card {
+      background: rgba(30, 39, 46, 0.9);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      padding: 36px 24px;
+      text-decoration: none;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+
+    .role-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .role-card.teacher:hover {
+      border-color: #ff4757;
+      box-shadow: 0 12px 30px rgba(255, 71, 87, 0.35);
+    }
+
+    .role-card.student:hover {
+      border-color: #2ed573;
+      box-shadow: 0 12px 30px rgba(46, 213, 115, 0.35);
+    }
+
+    .role-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .role-title {
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .teacher .role-title { color: #ff6b81; }
+    .student .role-title { color: #7bed9f; }
+
+    .role-desc {
+      font-size: 15px;
+      color: #ced6e0;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .role-btn {
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .teacher .role-btn { background: #ff4757; color: #fff; }
+    .student .role-btn { background: #2ed573; color: #111; }
+
+    .demo-split-btn {
+      background: linear-gradient(135deg, #ffd32a, #ffa801);
+      color: #1e272e;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 168, 1, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .demo-split-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #7bed9f;
+    }
+
+    @media (max-width: 650px) {
+      .role-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="badge">🟢 本機雙端即時同步模式就緒</div>
+  <h1>⚔️ 師生生存戰</h1>
+  <p class="subtitle">請選擇您要進入的身分端點，或直接啟動單機雙視窗同步演示</p>
+
+  <div class="role-grid">
+    <!-- 老師端入口 -->
+    <a href="board.html" target="_blank" class="role-card teacher">
+      <div class="role-icon">👨‍🏫</div>
+      <div class="role-title">進入老師端（大螢幕）</div>
+      <p class="role-desc">即時監控老師精神值 HP、出席率與分心雷達，發動六位碼搶答與死亡點名拉霸機。</p>
+      <span class="role-btn">開啟指揮大螢幕 ➔</span>
+    </a>
+
+    <!-- 學生端入口 -->
+    <a href="student.html" target="_blank" class="role-card student">
+      <div class="role-icon">🧑‍🎓</div>
+      <div class="role-title">進入學生端（手機版）</div>
+      <p class="role-desc">輸入暱稱加入戰場！投擲睡意與困惑扭蛋、挑戰 4 合 1 防睡小遊戲、體驗大師球暴擊。</p>
+      <span class="role-btn">進入操作戰場 ➔</span>
+    </a>
+  </div>
+
+
+</body>
+</html>

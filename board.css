@@ -1,0 +1,414 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Microsoft JhengHei', sans-serif;
+  user-select: none;
+}
+
+body {
+  background: linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.62)), url('image/classroom.jpg') no-repeat center center / cover;
+  background-color: #1e2430;
+  color: white;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  position: relative;
+}
+
+/* 左上角：即時出席率與分心雷達摘要 */
+.top-stats-bar {
+  position: fixed;
+  top: 18px;
+  left: 20px;
+  display: flex;
+  gap: 12px;
+  z-index: 40;
+}
+.stat-pill {
+  background: rgba(0, 0, 0, 0.75);
+  border: 2px solid #7bed9f;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.stat-pill:hover { transform: scale(1.04); }
+.danger-pill { border-color: #ff4757; color: #ff6b81; }
+
+/* 右上角：連線狀態燈號 */
+.conn-badge {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.75);
+  border: 2px solid #ffd32a;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+  z-index: 40;
+}
+
+/* 螢幕震動特效 */
+.shake {
+  animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+@keyframes shake {
+  10%, 90% { transform: translate3d(-8px, 0, 0); }
+  20%, 80% { transform: translate3d(12px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-16px, 0, 0); }
+  40%, 60% { transform: translate3d(16px, 0, 0); }
+}
+
+/* 頂部：長條形 HP 血條與老師頭像 */
+.boss-area {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 28px;
+  z-index: 10;
+}
+
+.hp-label {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 6px #000;
+}
+
+.hp-bar-container {
+  width: 100%;
+  height: 34px;
+  background: rgba(0, 0, 0, 0.75);
+  border: 4px solid #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 0 15px rgba(0,0,0,0.8);
+}
+
+.hp-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff416c, #ff4b2b);
+  transition: width 0.3s ease, background 0.3s;
+}
+
+.teacher-wrapper {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.teacher-avatar {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: #ffdbac;
+  border: 6px solid #fff;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  transition: transform 0.3s, box-shadow 0.3s, filter 0.3s, opacity 0.3s;
+  position: relative;
+  z-index: 5;
+}
+.teacher-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.teacher-rage {
+  border-color: #ff0000 !important;
+  box-shadow: 0 0 40px #ff0000, inset 0 0 30px #ff0000 !important;
+  filter: sepia(100%) hue-rotate(-50deg) saturate(400%);
+  animation: pulseRage 0.8s infinite alternate;
+}
+@keyframes pulseRage {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.teacher-dizzy { filter: blur(2px) brightness(0.8); transform: rotate(15deg); }
+.swallowed { transform: scale(0) rotate(360deg) !important; opacity: 0; }
+
+/* 寶可夢球 */
+.pokeball {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 8px solid #222;
+  z-index: 20;
+  display: none;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+}
+.pokeball::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 45px; height: 45px;
+  background: #fff; border: 8px solid #222; border-radius: 50%;
+}
+.pokeball-wobble { display: block; animation: wobble 0.5s ease-in-out 3; }
+@keyframes wobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-25deg); }
+  75% { transform: rotate(25deg); }
+}
+
+/* 系統即時提示橫幅 */
+.status-banner {
+  font-size: 25px;
+  font-weight: bold;
+  color: #7bed9f;
+  background: rgba(0, 0, 0, 0.72);
+  padding: 10px 28px;
+  border-radius: 50px;
+  text-shadow: 0 2px 4px #000;
+  transition: color 0.2s;
+}
+
+/* 底部：老師專屬指揮台 */
+.teacher-control-dock {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 12px;
+  z-index: 10;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ctrl-btn {
+  padding: 15px 24px;
+  border-radius: 18px;
+  border: 3px solid #fff;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.6);
+  transition: transform 0.15s;
+}
+.ctrl-btn:hover { transform: translateY(-5px) scale(1.03); }
+.ctrl-btn:active { transform: scale(0.95); }
+.ctrl-btn span { font-size: 26px; }
+
+.code-btn { background: linear-gradient(135deg, #0984e3, #00cec9); }
+.game-btn { background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
+.attend-btn { background: linear-gradient(135deg, #00b894, #55efc4); color: #111; }
+.slot-btn { background: linear-gradient(135deg, #d63031, #ff7675); }
+
+/* 飛行扭蛋與傷害飄字 */
+.flying-orb {
+  position: fixed;
+  font-size: 60px;
+  z-index: 15;
+  pointer-events: none;
+  transition: all 0.55s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.damage-text {
+  position: absolute;
+  font-size: 48px;
+  font-weight: 900;
+  color: #ffeb3b;
+  text-shadow: 3px 3px 0 #d32f2f;
+  z-index: 30;
+  pointer-events: none;
+  animation: floatUp 1s ease-out forwards;
+}
+@keyframes floatUp {
+  0% { opacity: 1; transform: translateY(0) scale(0.8); }
+  50% { transform: translateY(-40px) scale(1.2); }
+  100% { opacity: 0; transform: translateY(-90px) scale(1); }
+}
+
+/* 通用彈窗遮罩 */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 400;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.modal-card {
+  background: #1e272e;
+  border: 5px solid #ffd32a;
+  border-radius: 22px;
+  padding: 30px 35px;
+  width: 100%;
+  max-width: 740px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(0,0,0,0.9);
+}
+
+/* 六位碼搶答彈窗 */
+.six-digit-display {
+  font-size: 72px;
+  font-weight: 900;
+  letter-spacing: 14px;
+  color: #00ff88;
+  background: #000;
+  padding: 15px 30px;
+  border-radius: 16px;
+  border: 3px solid #00ff88;
+  margin: 15px 0;
+  text-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+}
+.code-timer { font-size: 22px; color: #ffdd59; font-weight: bold; margin-bottom: 18px; }
+.code-results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  text-align: left;
+  margin-bottom: 20px;
+}
+.result-col {
+  background: rgba(255,255,255,0.07);
+  padding: 15px 20px;
+  border-radius: 14px;
+  min-height: 170px;
+}
+.win-col h3 { color: #2ed573; margin-bottom: 10px; }
+.err-col h3 { color: #ff4757; margin-bottom: 10px; }
+.rank-list, .wrong-list { padding-left: 22px; font-size: 19px; line-height: 1.7; }
+.empty-hint { color: #888; list-style: none; margin-left: -20px; }
+
+/* 指定小遊戲網格 */
+.picker-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.pick-item {
+  padding: 20px;
+  font-size: 20px;
+  font-weight: bold;
+  border-radius: 14px;
+  border: 3px solid #fff;
+  background: #3867d6;
+  color: #fff;
+  cursor: pointer;
+}
+.pick-item:hover { background: #4b7bec; transform: scale(1.03); }
+
+/* 出席率表格 */
+.attend-summary { font-size: 21px; font-weight: bold; color: #7bed9f; margin: 10px 0 15px; }
+.attend-table-wrap { max-height: 330px; overflow-y: auto; margin-bottom: 18px; }
+.attend-table { width: 100%; border-collapse: collapse; font-size: 18px; }
+.attend-table th, .attend-table td { padding: 10px; border-bottom: 1px solid #444; text-align: center; }
+.attend-table th { background: #2f3640; color: #ffd32a; }
+.badge-present { color: #2ed573; font-weight: bold; }
+.badge-absent { color: #ff4757; font-weight: bold; }
+.badge-distracted { background: #ff4757; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 14px; }
+.badge-focus { color: #7bed9f; }
+.toggle-btn { padding: 5px 12px; border-radius: 8px; border: none; background: #ffa502; color: #111; font-weight: bold; cursor: pointer; }
+
+.close-modal-btn {
+  padding: 12px 32px;
+  font-size: 18px;
+  font-weight: bold;
+  background: #ff4757;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* HP歸零：黑黃警戒封條與冷笑話大字報 */
+#caution-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0,0,0,0.85);
+}
+.tape {
+  width: 120%;
+  height: 60px;
+  background: repeating-linear-gradient(45deg, #ffd000, #ffd000 30px, #111 30px, #111 60px);
+  color: #fff;
+  font-size: 32px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 2px 2px 4px #000;
+  letter-spacing: 5px;
+  animation: blinkTape 0.5s infinite alternate;
+}
+@keyframes blinkTape {
+  from { opacity: 1; }
+  to { opacity: 0.75; }
+}
+.joke-box {
+  background: #fff;
+  color: #111;
+  padding: 40px 50px;
+  border-radius: 24px;
+  max-width: 80%;
+  text-align: center;
+  margin: 30px 0;
+  border: 8px solid #ffd000;
+}
+.joke-box h2 { font-size: 32px; color: #d32f2f; margin-bottom: 20px; }
+.joke-box p { font-size: 46px; font-weight: 900; line-height: 1.4; }
+
+/* 死亡點名拉霸機彈窗 */
+#slot-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 450;
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+.slot-machine {
+  background: #1e1e2e;
+  border: 6px solid #ff4757;
+  border-radius: 20px;
+  padding: 40px 60px;
+  text-align: center;
+  box-shadow: 0 0 40px #ff4757;
+}
+.slot-machine h2 { font-size: 32px; color: #ff4757; }
+.slot-window {
+  background: #000;
+  color: #00ff88;
+  font-size: 52px;
+  font-weight: bold;
+  padding: 20px 40px;
+  border-radius: 12px;
+  margin: 20px 0;
+  border: 3px solid #555;
+  min-width: 380px;
+}
+.close-slot-btn {
+  padding: 12px 28px;
+  font-size: 20px;
+  background: #ff4757;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}

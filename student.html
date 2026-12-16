@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>課堂大亂鬥 - 學生手機端</title>
+  <link rel="stylesheet" href="student.css">
+</head>
+<body>
+
+  <!-- 全螢幕閃光彈圖層 -->
+  <div id="flashbang"></div>
+
+  <!-- 步驟 1：快速登入畫面 -->
+  <div id="login-screen" class="screen active">
+    <h1>⚔️ 課堂大亂鬥</h1>
+    <p>輸入你的暱稱加入戰局！</p>
+    <input type="text" id="nickname-input" placeholder="例如：座號+姓名 或 綽號" maxlength="10">
+    <button class="start-btn" onclick="joinGame()">進入戰場！</button>
+    <p id="conn-hint" style="margin-top: 15px; font-size: 13px; color: #7bed9f;">🟢 本機雙端同步模式已就緒</p>
+  </div>
+
+  <!-- 步驟 2：主要操作戰場畫面 -->
+  <div id="battle-screen" class="screen">
+    <!-- 頂部玩家狀態 -->
+    <div class="header-bar">
+      <span id="player-tag">👤 戰士：準備中</span>
+      <span id="sleep-counter">💤 睡意：0 / 3</span>
+    </div>
+
+    <!-- 手機版迷你老師戰場區 -->
+    <div class="mini-boss-area">
+      <div class="mini-hp-text" id="hp-text">👨‍🏫 老師 HP：100 / 100</div>
+      <div class="mini-hp-bar">
+        <div class="mini-hp-fill" id="hp-fill"></div>
+      </div>
+
+      <div class="mini-teacher-wrapper" id="teacher-target">
+        <div class="mini-teacher-avatar" id="teacher-avatar">
+          <img src="image/teacher.jpg" alt="老師頭像">
+        </div>
+        <div class="mini-pokeball" id="pokeball"></div>
+      </div>
+
+      <div class="mini-banner" id="status-banner">點擊下方扭蛋砸老師！</div>
+    </div>
+
+    <!-- 下半部：三大操作區 -->
+    <div class="action-area" id="action-area">
+      <button id="btn-sleep" class="gacha-btn sleep-btn" onclick="handleSleepClick()">
+        💤 快睡著 (-15 HP)
+      </button>
+
+      <button id="btn-confused" class="gacha-btn confused-btn" onclick="handleNormalClick('confused')">
+        ❓ 聽不懂 (-10 HP)
+      </button>
+
+      <button id="btn-coffee" class="gacha-btn coffee-btn" onclick="handleNormalClick('coffee')">
+        ☕ 遞咖啡 (+10 HP)
+      </button>
+    </div>
+  </div>
+
+  <!-- 彈窗 1：命運幸運轉盤 -->
+  <div id="wheel-modal" class="modal">
+    <div class="modal-card">
+      <h2>🎡 睡意爆表！命運幸運轉盤</h2>
+      <div class="wheel-box" id="wheel-display">❓ 轉動中...</div>
+      <p id="wheel-desc" style="margin-top: 15px; font-weight: bold; color: #ffeb3b;"></p>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：3秒夢境加特林狂點模式 -->
+  <div id="gatling-modal" class="modal">
+    <div class="modal-card" style="background: #b71c1c;">
+      <h2>🔥 夢境加特林啟動！</h2>
+      <p>3 秒內瘋狂點擊下方按鈕掃射老師！</p>
+      <div id="gatling-timer" style="font-size: 36px; font-weight: bold; margin: 10px 0;">3.0 秒</div>
+      <button class="gatling-fire-btn" onclick="fireGatling()">💥 狂點掃射！(已射 <span id="gatling-count">0</span> 發)</button>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：限時4秒防睡迷你小遊戲（4種隨機或老師指定） -->
+  <div id="minigame-modal" class="modal">
+    <div class="modal-card" style="background: #1e3799;">
+      <h2 id="mg-title">⏰ 防睡緊急測試！</h2>
+      <p id="mg-desc">4 秒內完成挑戰喚醒自己！</p>
+      <div id="minigame-timer" style="font-size: 32px; font-weight: bold; color: #ffeb3b; margin: 10px 0;">4.0 秒</div>
+
+      <!-- 遊戲 1：狂點鬧鐘 -->
+      <div id="mg-alarm" class="mg-panel" style="display:none;">
+        <button class="alarm-tap-btn" onclick="tapAlarm()">⏰ 點擊鬧鐘！(<span id="alarm-taps">0</span> / 8)</button>
+      </div>
+
+      <!-- 遊戲 2：快速算數題 -->
+      <div id="mg-math" class="mg-panel" style="display:none;">
+        <div id="math-question" class="math-q-box">12 + 15 = ?</div>
+        <div class="math-options" id="math-options"></div>
+      </div>
+
+      <!-- 遊戲 3：按順序點數字 1~4 -->
+      <div id="mg-order" class="mg-panel" style="display:none;">
+        <div class="order-grid" id="order-grid"></div>
+      </div>
+
+      <!-- 遊戲 4：閃避粉筆頭 -->
+      <div id="mg-chalk" class="mg-panel" style="display:none;">
+        <div id="chalk-arena" class="chalk-arena">
+          <div id="chalk-player" class="chalk-player">🧑‍🎓</div>
+        </div>
+        <p style="font-size: 13px; color: #ffdd59; margin-top: 6px;">👈 左右滑動躲開粉筆！👉</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：老師突襲「六位數密碼搶答」 -->
+  <div id="code-challenge-modal" class="modal">
+    <div class="modal-card" style="background: #0c2461; border-color: #00ff88;">
+      <h2>🔢 老師發起手速搶答！</h2>
+      <p style="margin: 8px 0; color: #82ccdd;">快看大螢幕的 6 位數密碼並輸入：</p>
+      <input type="tel" id="student-code-input" maxlength="6" placeholder="輸入6位數字"
+             style="width: 100%; padding: 14px; font-size: 28px; text-align: center; letter-spacing: 6px; border-radius: 12px; border: 3px solid #00ff88; margin: 12px 0; font-weight: bold;">
+      <button class="start-btn" style="width: 100%; background: #00b894; box-shadow: 0 5px 0 #006266;" onclick="submitSixCode()">🚀 立即送出搶答！</button>
+      <p id="code-feedback" style="margin-top: 12px; font-weight: bold; color: #ffdd59;"></p>
+    </div>
+  </div>
+
+  <!-- 全黑睡死懲罰畫面（3秒） -->
+  <div id="blackout-screen">
+    <h1>😴 你睡著了...</h1>
+    <p>螢幕鎖定 3 秒鐘！</p>
+  </div>
+
+  <!-- HP歸零：手機版黃色封條與冷笑話 -->
+  <div id="caution-overlay">
+    <div class="tape">⚠️ 全班睡意爆表警報 ⚠️</div>
+    <div class="joke-box">
+      <h3>❄️ AI 凍醒冷笑話 ❄️</h3>
+      <p id="joke-content">載入中...</p>
+    </div>
+    <div class="tape">⚠️ 全班睡意爆表警報 ⚠️</div>
+  </div>
+
+  <!-- 秘密懲罰：5個「當」字印章圖層 -->
+  <div id="stamp-layer"></div>
+
+  <script src="student.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>課堂大亂鬥：老師指揮大螢幕</title>
+  <link rel="stylesheet" href="board.css">
+</head>
+<body>
+
+  <!-- 左上角：即時出席率 -->
+  <div class="top-stats-bar">
+    <div class="stat-pill" onclick="openAttendanceModal()">
+      📋 出席率：<span id="attend-rate">0%</span>（<span id="attend-count">0</span> / 80 人）
+    </div>
+  </div>
+
+  <!-- 頂部：老師血條與頭像 -->
+  <div class="boss-area">
+    <div class="hp-label" id="hp-text">👨‍🏫 老師精神值 HP：100 / 100</div>
+    <div class="hp-bar-container">
+      <div class="hp-bar-fill" id="hp-fill"></div>
+    </div>
+
+    <div class="teacher-wrapper" id="teacher-target">
+      <div class="teacher-avatar" id="teacher-avatar">
+        <img src="image/teacher.jpg" alt="老師頭像">
+      </div>
+      <div class="pokeball" id="pokeball"></div>
+    </div>
+  </div>
+
+  <!-- 系統即時提示橫幅 -->
+  <div id="status-banner" class="status-banner">
+    📡 等待學生進入教室連線...
+  </div>
+
+  <!-- 底部：老師專屬指揮台 -->
+  <div class="teacher-control-dock">
+    <button class="ctrl-btn code-btn" onclick="startSixDigitChallenge()">
+      <span>🔢</span>
+      <p>出六位碼搶答</p>
+    </button>
+
+    <button class="ctrl-btn game-btn" onclick="openGamePickerModal()">
+      <span>🎮</span>
+      <p>指定防睡小遊戲</p>
+    </button>
+
+    <button class="ctrl-btn attend-btn" onclick="openAttendanceModal()">
+      <span>📋</span>
+      <p>出席率與分心名單</p>
+    </button>
+
+    <button class="ctrl-btn slot-btn" onclick="triggerDeathSlot()">
+      <span>🎰</span>
+      <p>死亡點名拉霸機</p>
+    </button>
+  </div>
+
+  <!-- 彈窗 1：六位數密碼搶答戰況（前三名 + 錯誤名單） -->
+  <div id="code-modal" class="modal-overlay">
+    <div class="modal-card code-card">
+      <h2>🔢 全班手速搶答！請在手機輸入：</h2>
+      <div class="six-digit-display" id="target-six-code">000000</div>
+      <div class="code-timer">剩餘時間：<span id="code-timer-sec">12</span> 秒</div>
+
+      <div class="code-results-grid">
+        <div class="result-col win-col">
+          <h3>🏆 正確手速前三名</h3>
+          <ol id="code-top3-list" class="rank-list">
+            <li class="empty-hint">等待第一位高手...</li>
+          </ol>
+        </div>
+        <div class="result-col err-col">
+          <h3>❌ 輸入錯誤 / 抓包名單</h3>
+          <ul id="code-wrong-list" class="wrong-list">
+            <li class="empty-hint">目前無人按錯</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="close-modal-btn" onclick="closeCodeModal()">結束本輪搶答</button>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：老師指定全班強制玩哪一款小遊戲 -->
+  <div id="picker-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h2>🎮 選擇要強制全班挑戰的小遊戲</h2>
+      <p style="color:#ccc; margin:10px 0 18px;">按下後所有學生手機將立刻強制進入限時 4 秒測驗！</p>
+      <div class="picker-grid">
+        <button class="pick-item" onclick="broadcastForceGame(0)">⏰ 鬧鐘狂響連打</button>
+        <button class="pick-item" onclick="broadcastForceGame(1)">🧮 清醒心算測驗</button>
+        <button class="pick-item" onclick="broadcastForceGame(2)">🔢 腦力數字連連看</button>
+        <button class="pick-item" onclick="broadcastForceGame(3)">🖍️ 左右閃避粉筆頭</button>
+      </div>
+      <button class="close-modal-btn" style="margin-top:18px;" onclick="closePickerModal()">取消</button>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：出席率與分心雷達清單 -->
+  <div id="attend-modal" class="modal-overlay">
+    <div class="modal-card attend-card">
+      <h2>📋 全班出席率與專注度監控（應到 80 人）</h2>
+      <div class="attend-summary" id="attend-summary-text">目前出席率：0%</div>
+      <div class="attend-table-wrap">
+        <table class="attend-table">
+          <thead>
+            <tr>
+              <th>學生姓名</th>
+              <th>出席狀態</th>
+              <th>專注 / 分心紀錄</th>
+              <th>手動調整</th>
+            </tr>
+          </thead>
+          <tbody id="attend-tbody"></tbody>
+        </table>
+      </div>
+      <button class="close-modal-btn" onclick="closeAttendanceModal()">關閉清單</button>
+    </div>
+  </div>
+
+  <!-- HP歸零：黃色警戒封條與 AI 冷笑話大字報 -->
+  <div id="caution-overlay">
+    <div class="tape">⚠️ CAUTION // 全班睡意爆表警報 // CAUTION ⚠️</div>
+    <div class="joke-box">
+      <h2>❄️ AI 緊急凍醒冷笑話 ❄️</h2>
+      <p id="joke-content">載入冷笑話中...</p>
+    </div>
+    <div class="tape">⚠️ CAUTION // 全班睡意爆表警報 // CAUTION ⚠️</div>
+  </div>
+
+  <!-- 死亡點名拉霸機（專抽最後 20 位聽不懂/睡著/分心者） -->
+  <div id="slot-modal">
+    <div class="slot-machine">
+      <h2>🎰 老師大絕招：死亡點名拉霸機 🎰</h2>
+      <p id="slot-pool-info" style="color:#ffd32a; margin-top:8px;">鎖定最近 20 位睡著 / 聽不懂 / 分心名單</p>
+      <div class="slot-window" id="slot-name">準備抽籤...</div>
+      <button class="close-slot-btn" onclick="closeSlot()">處刑完畢（關閉）</button>
+    </div>
+  </div>
+
+  <script src="board.js"></script>
+</body>
+</html>
